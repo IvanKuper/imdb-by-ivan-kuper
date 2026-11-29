@@ -92,6 +92,37 @@ elements.input.addEventListener("keydown", (e) => {
   if (e.key === "Enter") search();
 });
 
+// Poster card that opens the show; a real button, so the keyboard works too
+const showCard = (m) => {
+  const box = document.createElement("button");
+  box.type = "button";
+  box.className = "movieBox";
+  box.setAttribute("aria-label", `Show ${m.name}`);
+  const img = document.createElement("img");
+  img.className = "poster";
+  img.src = m.image?.medium || NO_POSTER;
+  img.alt = "";
+  img.loading = "lazy";
+  img.width = 210;
+  img.height = 295;
+  const title = document.createElement("span");
+  title.className = "movieTitle";
+  title.textContent = m.name;
+  box.append(img, title);
+  if (m.rating?.average) {
+    const badge = document.createElement("span");
+    badge.className = "badge-rating";
+    badge.innerHTML = STAR_ICON;
+    badge.append(` ${m.rating.average}`);
+    box.append(badge);
+  }
+  box.addEventListener("click", () => {
+    loadData(null, m.id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  return box;
+};
+
 const updateElements = (s, similars) => {
   const year = s.premiered ? ` (${s.premiered.slice(0, 4)})` : "";
   const cast = s._embedded?.cast || [];
@@ -118,40 +149,28 @@ const updateElements = (s, similars) => {
     elements.ribbon.append(` ${s.rating.average}`);
   }
 
-  elements.bottom.innerHTML = "";
-  similars.slice(0, 8).forEach((m) => {
-    const box = document.createElement("div");
-    box.className = "movieBox mt-4 mb-1";
-    const title = document.createElement("h4");
-    title.className = "movieTitle text-center";
-    title.textContent = m.name;
-    const img = document.createElement("img");
-    img.className = "poster smilierPoster";
-    img.src = m.image?.medium || NO_POSTER;
-    img.alt = `${m.name} poster`;
-    box.append(title, img);
-    // clickable card: reachable with the keyboard too
-    box.tabIndex = 0;
-    box.setAttribute("role", "button");
-    box.setAttribute("aria-label", `Show ${m.name}`);
-    const open = () => {
-      loadData(null, m.id);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-    box.addEventListener("click", open);
-    box.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        open();
-      }
-    });
-    elements.bottom.append(box);
-  });
+  elements.bottom.replaceChildren(...similars.slice(0, 8).map(showCard));
 
   show(elements.sectionCenter, true);
   show(elements.sM, similars.length > 0);
   show(elements.bottom, similars.length > 0, "grid");
 };
 
+// Today's US schedule, one card per show, most popular first (TVmaze "weight")
+const loadToday = async () => {
+  try {
+    const episodes = await getJson(`${API}/schedule?country=US`);
+    const shows = new Map();
+    (episodes || []).forEach((e) => e.show?.image && shows.set(e.show.id, e.show));
+    const top = [...shows.values()].sort((a, b) => b.weight - a.weight).slice(0, 12);
+    if (!top.length) return;
+    document.getElementById("todayGrid").replaceChildren(...top.map(showCard));
+    document.getElementById("today").hidden = false;
+  } catch (err) {
+    console.error(err); // the section just stays hidden
+  }
+};
+
 hideResults();
 show(elements.loader, false);
+loadToday();
