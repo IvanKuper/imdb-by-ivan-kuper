@@ -2,7 +2,8 @@
   font-family: "Merienda One", cursive;
 }
 body {
-  background-image: url(./imgs/top_bg.jpg);
+  background-color: #111418;
+  background-image: linear-gradient(rgba(10, 12, 16, 0.55), rgba(10, 12, 16, 0.85)), url(./imgs/top_bg.jpg);
   background-repeat: no-repeat;
   background-attachment: fixed;
   background-size: cover;
@@ -76,9 +77,21 @@ a:hover {
 }
 
 input {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.95);
   border: none;
-  padding-left: 15px;
+  padding: 0.75rem 1.4rem;
+  font-size: 1.05rem;
+}
+/* search bar: one rounded pill with the yellow button at its end */
+#search-field {
+  border-radius: 999px 0 0 999px;
+}
+#search-btn {
+  border-radius: 0 999px 999px 0;
+  padding: 0 1.4rem;
+}
+.input-group {
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
 }
 input::placeholder {
   color: #595959;
@@ -104,15 +117,58 @@ li {
   list-style: none;
 }
 
+/* poster cards (more like this, on TV today) */
+.movieBox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
 .movieBox img {
   width: 100%;
-  height: 90%;
-  border-radius: 5px;
+  height: auto;
+  aspect-ratio: 210 / 295;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.2s;
 }
-
-.movieBox:hover {
-  filter: brightness(50%);
-  cursor: pointer;
+.movieBox:hover,
+.movieBox:focus-visible {
+  transform: translateY(-6px);
+}
+.movieBox:hover img,
+.movieBox:focus-visible img {
+  box-shadow: 0 0 0 3px yellow, 0 16px 36px rgba(0, 0, 0, 0.6);
+}
+.badge-rating {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.75);
+  color: yellow;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+.today {
+  padding-bottom: 3rem;
+  animation: fadeInRight 0.5s ease-in-out;
+}
+.today-title {
+  color: #fff;
+  font-size: 1.6rem;
+  margin: 2.5rem 0 1.25rem;
+  filter: drop-shadow(1px 3px 2px black);
 }
 
 #mainPoster {
@@ -122,15 +178,17 @@ li {
   filter: drop-shadow(0 1px 2px rgb(115, 115, 115));
 }
 
-.bottom {
+.bottom,
+.cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1vmin;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.5rem 1.25rem;
   animation: fadeInRight 0.5s ease-in-out;
 }
 
 .movieTitle {
-  font-size: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.3;
   color: white;
 }
 
@@ -138,9 +196,6 @@ li {
   color: rgb(121, 121, 121);
 }
 
-.smilierPoster {
-  filter: drop-shadow(1px 1px 3px rgb(125, 125, 125));
-}
 
 #loader {
   position: absolute;
@@ -180,6 +235,10 @@ li {
   );
   background: yellow;
   box-shadow: 0 calc(-1 * var(--f)) 0 inset #0005;
+  /* the rating used to sit inside the icon element, which made it bold and upright */
+  font-family: "Montserrat", sans-serif;
+  font-style: normal;
+  font-weight: 900;
 }
 
 .moreLikeThis {
@@ -230,7 +289,8 @@ li {
     width: 90%;
     font-size: small;
   }
-  .bottom {
+  .bottom,
+  .cards {
     grid-template-columns: repeat(2, 1fr);
   }
   #mainPoster {
@@ -251,5 +311,30 @@ li {
 
   .ribbon-2 {
     --t: 10px; /* the top offset */
+  }
+}
+
+/* Inline SVG icons (Font Awesome Free 6.1.1, CC BY 4.0), sized like the old icon font */
+.icon {
+  display: inline-block;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: currentColor;
+  box-sizing: content-box;
+  overflow: visible;
+}
+
+.icon-2x {
+  font-size: 2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .movieBox,
+  .movieBox img {
+    transition: none;
+  }
+  .movieBox:hover,
+  .movieBox:focus-visible {
+    transform: none;
   }
 }
