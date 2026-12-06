@@ -4,6 +4,8 @@ Search any TV show and see its poster, rating, genres, network, creators, main c
 
 **Live:** https://imdb-by-ivan-kuper.netlify.app
 
+![Screenshot](docs/screenshot.jpg)
+
 ## How it works
 - Data comes from the free [TVmaze API](https://www.tvmaze.com/api) (no API key needed).
 - Plain HTML, CSS and JavaScript (`fetch`, no libraries).
