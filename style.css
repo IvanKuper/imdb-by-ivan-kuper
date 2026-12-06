@@ -294,8 +294,11 @@ li {
     grid-template-columns: repeat(2, 1fr);
   }
   #mainPoster {
-    display: flex;
-    justify-content: center;
+    float: none;
+    display: block;
+    width: 55%;
+    max-width: 220px;
+    margin: 1rem auto 0;
   }
   #movieTitle,
   #rating {
