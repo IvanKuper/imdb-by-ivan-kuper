@@ -25,14 +25,17 @@ function open() {
   const els = {};
   const get = (id) => (els[id] ??= element());
   const waiting = [];
+  const scrolls = [];
   vm.runInNewContext(read("app.js"), {
     document: { getElementById: get, querySelector: get, querySelectorAll: () => [], createElement: element },
     DOMParser: class { parseFromString = (s) => ({ body: { textContent: s } }); },
     console: { error() {} },
+    window: { scrollTo: (to) => scrolls.push(to) },
     fetch: (url) => new Promise((resolve) => waiting.push({ url: decodeURIComponent(url), resolve })),
   });
   return {
     get,
+    scrolls,
     search: (text) => { get("search-field").value = text; get("search-btn").on.click(); },
     asked: (part) => waiting.some((w) => w.url.includes(part)),
     answer: async (part, status, body) => {
@@ -86,6 +89,17 @@ test("Enter pressed twice: the found show is not left with an error above it", a
   await p.answer("search/shows?q=lost", 200, []);
   assert.strictEqual(p.get("movieTitle").textContent, "Lost");
   assert.strictEqual(p.get("message").textContent, "");
+});
+
+test("opening a similar show jumps to the top at once: Safari loses a smooth scroll when the results change under it", async () => {
+  const p = open();
+  p.search("lost");
+  await p.answer("singlesearch/shows?q=lost", 200, show(3, "Lost"));
+  await p.answer("search/shows?q=lost", 200, [{ show: show(4, "Lost Girl") }]);
+  p.get(".bottom").children[0].on.click();
+  assert.strictEqual(p.scrolls.length, 1);
+  assert.strictEqual(p.scrolls[0].top, 0);
+  assert.strictEqual(p.scrolls[0].behavior, "instant");
 });
 
 test("the page credits TVmaze with a link, as its licence asks", () => {
