@@ -124,7 +124,7 @@ const showCard = (m) => {
   }
   box.addEventListener("click", () => {
     loadData(null, m.id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" }); // Bootstrap makes the default smooth, and Safari on a phone or tablet loses a smooth scroll when the results change meanwhile
   });
   return box;
 };
