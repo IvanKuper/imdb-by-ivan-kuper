@@ -12,4 +12,4 @@ Search any TV show and see its poster, rating, genres, network, creators, main c
 - Text from the API is written with `textContent`, never as HTML.
 
 ## Run locally
-Open `index.html` in a browser.
+Open `index.html` in a browser. Tests: `node --test` (no packages needed).

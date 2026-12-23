@@ -54,7 +54,10 @@ const hideResults = () => {
   show(elements.bottom, false);
 };
 
+let lastRequest = 0;
+
 const loadData = async (query, id) => {
+  const request = ++lastRequest; // a slow answer to an earlier search must not replace a newer one
   hideResults();
   elements.message.textContent = "";
   show(elements.loader, true);
@@ -63,17 +66,21 @@ const loadData = async (query, id) => {
     const main = id
       ? await getJson(`${API}/shows/${id}?${embed}`)
       : await getJson(`${API}/singlesearch/shows?q=${encodeURIComponent(query)}&${embed}`);
+    if (request !== lastRequest) return;
     if (!main) {
       elements.message.textContent = "No show found, try another name.";
       return;
     }
-    const others = await getJson(`${API}/search/shows?q=${encodeURIComponent(query || main.name)}`);
+    // similar shows are an extra: without them the show itself still opens
+    const others = await getJson(`${API}/search/shows?q=${encodeURIComponent(query || main.name)}`).catch(console.error);
+    if (request !== lastRequest) return;
     updateElements(main, (others || []).map((r) => r.show).filter((s) => s.id !== main.id));
   } catch (err) {
     console.error(err);
+    if (request !== lastRequest) return;
     elements.message.textContent = "Something went wrong, please try again.";
   } finally {
-    show(elements.loader, false);
+    if (request === lastRequest) show(elements.loader, false);
   }
 };
 
@@ -97,7 +104,6 @@ const showCard = (m) => {
   const box = document.createElement("button");
   box.type = "button";
   box.className = "movieBox";
-  box.setAttribute("aria-label", `Show ${m.name}`);
   const img = document.createElement("img");
   img.className = "poster";
   img.src = m.image?.medium || NO_POSTER;
@@ -129,6 +135,7 @@ const updateElements = (s, similars) => {
   const creators = (s._embedded?.crew || []).filter((c) => c.type === "Creator");
   const runtime = s.runtime || s.averageRuntime;
 
+  elements.message.textContent = ""; // Enter pressed twice leaves "Please enter a show name!"
   elements.mainTitle.textContent = s.name + year;
   elements.rating.textContent = "";
   elements.poster.src = s.image?.original || s.image?.medium || NO_POSTER;
