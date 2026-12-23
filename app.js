@@ -135,6 +135,7 @@ const updateElements = (s, similars) => {
   const creators = (s._embedded?.crew || []).filter((c) => c.type === "Creator");
   const runtime = s.runtime || s.averageRuntime;
 
+  elements.message.textContent = ""; // Enter pressed twice leaves "Please enter a show name!"
   elements.mainTitle.textContent = s.name + year;
   elements.rating.textContent = "";
   elements.poster.src = s.image?.original || s.image?.medium || NO_POSTER;

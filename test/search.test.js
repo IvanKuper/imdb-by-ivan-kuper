@@ -78,6 +78,16 @@ test("the show opens even when the list of similar shows is refused", async () =
   assert.strictEqual(p.get("message").textContent, "");
 });
 
+test("Enter pressed twice: the found show is not left with an error above it", async () => {
+  const p = open();
+  p.search("lost");
+  p.search("");
+  await p.answer("singlesearch/shows?q=lost", 200, show(3, "Lost"));
+  await p.answer("search/shows?q=lost", 200, []);
+  assert.strictEqual(p.get("movieTitle").textContent, "Lost");
+  assert.strictEqual(p.get("message").textContent, "");
+});
+
 test("the page credits TVmaze with a link, as its licence asks", () => {
   assert.match(read("index.html"), /<a href="https:\/\/www\.tvmaze\.com\/"/);
 });
